@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura {{ factura.numero }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 12px;
+            color: #333333;
+            background: #ffffff;
+            padding: 20px;
+        }
+
+        /* ── Encabezado ─────────────────────────────────────── */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #2E7D32;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            flex: 1;
+        }
+
+        .brand h1 {
+            font-size: 24px;
+            color: #2E7D32;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .brand .subtitle {
+            font-size: 11px;
+            color: #666666;
+            margin-top: 4px;
+        }
+
+        .brand .location {
+            font-size: 11px;
+            color: #888888;
+            margin-top: 2px;
+        }
+
+        .invoice-info {
+            text-align: right;
+        }
+
+        .invoice-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2E7D32;
+        }
+
+        .invoice-label {
+            font-size: 10px;
+            color: #888888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+
+        .status-pendiente { background: #FFF3E0; color: #E65100; }
+        .status-pagada { background: #E8F5E9; color: #1B5E20; }
+        .status-vencida { background: #FFEBEE; color: #B71C1C; }
+        .status-anulada { background: #F5F5F5; color: #757575; }
+
+        /* ── Fechas ─────────────────────────────────────────── */
+        .dates-section {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+
+        .date-block {
+            flex: 1;
+        }
+
+        .date-block .label {
+            font-size: 10px;
+            color: #888888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+
+        .date-block .value {
+            font-size: 13px;
+            font-weight: bold;
+            color: #333333;
+        }
+
+        /* ── Sección cliente ────────────────────────────────── */
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888888;
+            border-bottom: 1px solid #EEEEEE;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .client-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .info-label {
+            font-size: 10px;
+            color: #888888;
+            min-width: 70px;
+        }
+
+        .info-value {
+            font-size: 11px;
+            color: #333333;
+            font-weight: 500;
+        }
+
+        /* ── Tabla de productos ──────────────────────────────── */
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .products-table th {
+            background-color: #2E7D32;
+            color: white;
+            padding: 8px 10px;
+            text-align: left;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .products-table th:last-child,
+        .products-table td:last-child {
+            text-align: right;
+        }
+
+        .products-table th:nth-child(2),
+        .products-table td:nth-child(2),
+        .products-table th:nth-child(3),
+        .products-table td:nth-child(3) {
+            text-align: center;
+        }
+
+        .products-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 11px;
+        }
+
+        .products-table tr:hover td {
+            background-color: #F9FBF9;
+        }
+
+        .products-table .product-name {
+            font-weight: 500;
+        }
+
+        /* ── Totales ─────────────────────────────────────────── */
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 25px;
+        }
+
+        .totals-table {
+            width: 280px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 11px;
+        }
+
+        .total-row.subtotal { color: #666666; }
+        .total-row.discount { color: #E65100; }
+        .total-row.taxes { color: #666666; }
+
+        .total-row.grand-total {
+            border-top: 2px solid #2E7D32;
+            margin-top: 8px;
+            padding-top: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2E7D32;
+        }
+
+        /* ── Notas ───────────────────────────────────────────── */
+        .notes-section {
+            background: #F5F5F5;
+            border-left: 3px solid #2E7D32;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .notes-section p {
+            font-size: 11px;
+            color: #555555;
+            line-height: 1.5;
+        }
+
+        /* ── Pie de página ───────────────────────────────────── */
+        .footer {
+            border-top: 1px solid #EEEEEE;
+            padding-top: 15px;
+            text-align: center;
+        }
+
+        .footer p {
+            font-size: 10px;
+            color: #AAAAAA;
+            line-height: 1.6;
+        }
+
+        .footer .thank-you {
+            font-size: 12px;
+            color: #2E7D32;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* Colores alternativos de filas */
+        .products-table tbody tr:nth-child(even) td {
+            background-color: #F9FBF9;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Encabezado ─────────────────────────────────────────── -->
+    <div class="header">
+        <div class="brand">
+            <h1>RIVERA DISTRIBUCIONES</h1>
+            <p class="subtitle">Distribución Mayorista de Alimentos</p>
+            <p class="location">Mercasa - Pereira, Risaralda, Colombia</p>
+        </div>
+        <div class="invoice-info">
+            <p class="invoice-label">Factura</p>
+            <p class="invoice-number">{{ factura.numero }}</p>
+            {% set status_class = "status-" + factura.estado.lower() %}
+            <span class="status-badge {{ status_class }}">{{ factura.estado }}</span>
+        </div>
+    </div>
+
+    <!-- ── Fechas ─────────────────────────────────────────────── -->
+    <div class="dates-section">
+        <div class="date-block">
+            <p class="label">Fecha de emisión</p>
+            <p class="value">{{ factura.fecha_emision }}</p>
+        </div>
+        <div class="date-block">
+            <p class="label">Fecha de vencimiento</p>
+            <p class="value">{{ factura.fecha_vencimiento }}</p>
+        </div>
+        {% if factura.metodo_pago %}
+        <div class="date-block">
+            <p class="label">Método de pago</p>
+            <p class="value">{{ factura.metodo_pago | capitalize }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── Datos del cliente ──────────────────────────────────── -->
+    <div class="section">
+        <p class="section-title">Datos del cliente</p>
+        <div class="client-info">
+            <div class="info-row">
+                <span class="info-label">Nombre:</span>
+                <span class="info-value">{{ cliente.nombre }}</span>
+            </div>
+            {% if cliente.negocio %}
+            <div class="info-row">
+                <span class="info-label">Negocio:</span>
+                <span class="info-value">{{ cliente.negocio }}</span>
+            </div>
+            {% endif %}
+            {% if cliente.telefono %}
+            <div class="info-row">
+                <span class="info-label">Teléfono:</span>
+                <span class="info-value">{{ cliente.telefono }}</span>
+            </div>
+            {% endif %}
+            {% if cliente.direccion %}
+            <div class="info-row">
+                <span class="info-label">Dirección:</span>
+                <span class="info-value">
+                    {{ cliente.direccion }}
+                    {% if cliente.barrio %} - {{ cliente.barrio }}{% endif %}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── Tabla de productos ─────────────────────────────────── -->
+    <div class="section">
+        <p class="section-title">Detalle de productos</p>
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Unidad</th>
+                    <th>Precio unit.</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="product-name">{{ item.producto }}</td>
+                    <td>{{ "%.2f" | format(item.cantidad) }}</td>
+                    <td>{{ item.unidad }}</td>
+                    <td>{{ item.precio_unitario | currency }}</td>
+                    <td>{{ item.subtotal | currency }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #888888;">
+                        Sin ítems
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ── Totales ────────────────────────────────────────────── -->
+    <div class="totals-section">
+        <div class="totals-table">
+            <div class="total-row subtotal">
+                <span>Subtotal:</span>
+                <span>{{ totales.subtotal | currency }}</span>
+            </div>
+            {% if totales.descuento > 0 %}
+            <div class="total-row discount">
+                <span>Descuento:</span>
+                <span>-{{ totales.descuento | currency }}</span>
+            </div>
+            {% endif %}
+            {% if totales.impuestos > 0 %}
+            <div class="total-row taxes">
+                <span>IVA:</span>
+                <span>{{ totales.impuestos | currency }}</span>
+            </div>
+            {% endif %}
+            <div class="total-row grand-total">
+                <span>TOTAL A PAGAR:</span>
+                <span>{{ totales.total | currency }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Notas ──────────────────────────────────────────────── -->
+    {% if factura.notas %}
+    <div class="notes-section">
+        <p><strong>Notas:</strong> {{ factura.notas }}</p>
+    </div>
+    {% endif %}
+
+    <!-- ── Pie de página ─────────────────────────────────────── -->
+    <div class="footer">
+        <p class="thank-you">¡Gracias por su compra!</p>
+        <p>
+            Documento generado el {{ generado_en }} por Rivera Assistant<br>
+            Para consultas, contáctenos por WhatsApp
+        </p>
+    </div>
+
+</body>
+</html>

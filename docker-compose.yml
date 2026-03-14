@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rivera_app
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - ./app:/app/app
+    networks:
+      - rivera-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: rivera_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rivera}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rivera_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-rivera_db}
+    volumes:
+      - rivera_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - rivera-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rivera} -d ${POSTGRES_DB:-rivera_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  rivera_postgres_data:
+    driver: local
+
+networks:
+  rivera-network:
+    driver: bridge
